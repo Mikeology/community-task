@@ -56,7 +56,7 @@ button{cursor:pointer}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
 header.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-bottom:14px}
-h1{font-family:var(--f-display);font-weight:800;font-size:28px;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h1{font-family:var(--f-display);font-weight:600;font-size:20px;letter-spacing:-.02em;margin:0;text-wrap:balance}
 h1 small{display:block;font:500 12px var(--f-body);color:var(--muted);letter-spacing:0}
 .spacer{flex:1}
 .btn{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:7px 12px;font-weight:500}
@@ -81,7 +81,7 @@ nav.people{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
 .board{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));align-items:start}
 .lane{background:var(--sunk);border:1px solid var(--line);border-radius:12px;padding:8px;min-width:0;display:flex;flex-direction:column;gap:8px}
 .lane-h{display:flex;align-items:center;gap:8px;padding:2px 2px 4px}
-.lane-h h2{font-family:var(--f-display);font-weight:600;font-size:16px;margin:0;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lane-h h2{font-family:var(--f-display);font-weight:500;font-size:14px;margin:0;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lane-h .count{font:500 12px var(--f-mono);color:var(--muted)}
 .lane-h .add{border:none;background:transparent;color:var(--muted);font-size:18px;line-height:1;padding:2px 6px;border-radius:6px}
 .lane-h .add:hover{background:var(--panel);color:var(--ink)}
@@ -91,7 +91,7 @@ nav.people{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:7px 8px;box-shadow:var(--shadow);cursor:grab;position:relative;display:flex;flex-direction:column;gap:6px;text-align:left;width:100%}
 .card:hover{border-color:var(--muted)}
 .card::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;background:var(--pc,transparent)}
-.card .t{font-weight:400;font-size:12.5px;line-height:1.35;overflow-wrap:anywhere}
+.card .t{font-weight:400;font-size:12px;line-height:1.3;cursor:pointer;overflow-wrap:anywhere}
 .card.done .t{text-decoration:line-through;color:var(--muted)}
 .meta{display:flex;flex-wrap:wrap;gap:5px 8px;align-items:center;font-size:12px;color:var(--muted)}
 .tag{display:inline-flex;align-items:center;gap:4px;border-radius:5px;padding:1px 6px;font:500 11px var(--f-mono);background:var(--sunk);color:var(--muted)}
@@ -111,10 +111,10 @@ nav.people{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
 .card.done{opacity:.7}
 .card.done .t{color:inherit;text-decoration:line-through;text-decoration-thickness:2px}
 .card-ctl{display:flex;flex-wrap:nowrap;gap:5px;align-items:center;justify-content:flex-start;min-width:0}
-.done-btn{border:1px solid currentColor;background:transparent;color:inherit;border-radius:6px;font:600 10.5px var(--f-body);padding:2px 5px;line-height:1.3;cursor:pointer;white-space:nowrap;flex:none}
+.done-btn{border:1px solid currentColor;background:transparent;color:inherit;border-radius:6px;font:400 10px var(--f-body);padding:1px 5px;line-height:1.3;cursor:pointer;white-space:nowrap;flex:none}
 .done-btn[aria-pressed="true"]{background:var(--seg-on);color:var(--seg-on-fg)}
 .pri-seg{display:flex;border:1px solid currentColor;border-radius:7px;overflow:hidden;align-self:flex-start;flex:none}
-.pri-seg button{border:none;background:transparent;color:inherit;font:600 11px var(--f-body);padding:3px 6px;cursor:pointer;white-space:nowrap}
+.pri-seg button{border:none;background:transparent;color:inherit;font:400 10.5px var(--f-body);padding:2px 6px;cursor:pointer;white-space:nowrap}
 .pri-seg button+button{border-left:1px solid currentColor}
 .pri-seg button[aria-pressed="true"]{background:currentColor}
 .pri-seg button[aria-pressed="true"]{background:var(--seg-on);color:var(--seg-on-fg)}
@@ -136,7 +136,7 @@ nav.people{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
 .duties-tog{background:transparent;border:none;padding:2px 2px;font:600 11px var(--f-mono);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
 .duties-tog[aria-expanded="true"]{margin-bottom:2px}
 .card.duty{background:var(--sunk);color:var(--ink);border:1px solid var(--line);--seg-on:var(--ink);--seg-on-fg:var(--bg)}
-.card.duty .t{font-weight:500}
+.card.duty .t{font-weight:400}
 .new-pri button{padding:10px 6px;font-weight:600}
 .new-pri .np-high[aria-pressed="true"]{background:var(--hi-bg);color:var(--hi-fg)}
 .new-pri .np-normal[aria-pressed="true"]{background:var(--md-bg);color:var(--md-fg)}
@@ -147,9 +147,9 @@ nav.people{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
 .upd-tog{align-self:flex-start;border:none;background:transparent;color:inherit;font:600 12px var(--f-body);padding:2px 0;text-decoration:underline;text-underline-offset:3px}
 .upd-box{background:var(--panel);color:var(--ink);border-radius:7px;padding:8px;display:flex;flex-direction:column;gap:8px;cursor:auto}
 .upd-row{display:flex;gap:6px}
-.upd-in{flex:1;min-width:0;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;padding:6px 8px;font-size:13px}
-.upd-post{border:none;background:var(--accent);color:var(--accent-ink);border-radius:6px;padding:6px 10px;font-weight:600;font-size:13px}
-.upd-item{border-left:3px solid var(--line);padding-left:8px;font-size:13px;overflow-wrap:anywhere}
+.upd-in{flex:1;min-width:0;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;padding:5px 7px;font-size:12px}
+.upd-post{border:none;background:var(--accent);color:var(--accent-ink);border-radius:6px;padding:5px 9px;font-weight:500;font-size:12px}
+.upd-item{border-left:3px solid var(--line);padding-left:8px;font-size:12px;overflow-wrap:anywhere}
 .upd-when{font:500 11px var(--f-mono);color:var(--muted)}
 .upd-none{font-size:12.5px;color:var(--muted)}
 .upd-more{align-self:flex-start;border:none;background:none;color:var(--accent);font-size:12.5px;font-weight:600;padding:0}
@@ -201,18 +201,25 @@ aside.drawer{position:fixed;top:0;right:0;bottom:0;width:min(460px,100%);backgro
 .proj-list{display:flex;flex-wrap:wrap;gap:6px}
 .toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:8px;z-index:30;font-weight:500}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.upd-n{opacity:.6;font-size:11px}
+header.top{margin-bottom:10px}
+.card{gap:4px}
+.cards{gap:6px}
+.lane{gap:6px}
+nav.people[hidden],.toolbar[hidden]{display:none!important}
+.wrap{padding-block:10px 30px}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header class="top">
-    <h1>Community Task<small id="sub">Who's on what, across the crew</small></h1>
+    <h1>Community Task</h1>
     <div class="spacer"></div>
     <button class="btn" id="btnCrew" type="button">Crew &amp; projects</button>
     <button class="btn primary" id="btnAdd" type="button">+ New task</button>
   </header>
-  <nav class="people" id="people" aria-label="People"></nav>
-  <div class="toolbar" id="toolbar"></div>
+  <nav class="people" id="people" aria-label="People" hidden></nav>
+  <div class="toolbar" id="toolbar" hidden></div>
   <div id="status"></div>
   <main class="board" id="board"></main>
 </div>
@@ -239,7 +246,7 @@ const person=id=>S.people.find(p=>p.id===id);
 const project=id=>S.projects.find(p=>p.id===id);
 const today=()=>new Date().toISOString().slice(0,10);
 try{S.openWeekly=new Set(JSON.parse(localStorage.getItem("bb.openDuties")||"[]"));}catch(e){}
-try{const v=localStorage.getItem("bb.view");if(v)S.view=v;S.hideDone=localStorage.getItem("bb.hideDone")==="1";}catch(e){}
+/* compact layout: always whole crew, done tasks always shown (struck through) */
 function remember(){try{localStorage.setItem("bb.view",S.view);localStorage.setItem("bb.hideDone",S.hideDone?"1":"0");}catch(e){}}
 
 function toast(msg){const t=$("#toast");t.textContent=msg;t.hidden=false;clearTimeout(toast._t);toast._t=setTimeout(()=>t.hidden=true,2200);}
@@ -291,7 +298,7 @@ function cardHTML(t){
   const owner=S.view==="all"?null:person(t.personId);
   const p=t.priority==="high"?"high":t.priority==="low"?"low":"normal";
   return `<div class="card pri-${p} ${t.status==="done"?"done":""}" data-id="${esc(t.id)}" tabindex="0" role="button">
-    <div class="t">${esc(t.title||"Untitled task")}</div>
+    <div class="t" data-togupd="${esc(t.id)}" aria-expanded="${S.openUpd.has(t.id)}">${esc(t.title||"Untitled task")}${(t.log||[]).length?`<span class="upd-n"> · ${(t.log||[]).length}</span>`:""}</div>
     <div class="card-ctl"><div class="pri-seg" role="group" aria-label="Priority">${PRIS.map(([k,l])=>`<button type="button" data-setpri="${k}" aria-pressed="${p===k}" ${S.readOnly?"disabled":""}>${l}</button>`).join("")}</div>
     <button type="button" class="done-btn" data-complete aria-pressed="${t.status==="done"}" ${S.readOnly?"disabled":""}>${t.status==="done"?"Undo":"Complete"}</button></div>
     ${updHTML(t)}
@@ -302,7 +309,6 @@ function updHTML(t){
   const open=S.openUpd.has(t.id);
   const when=at=>new Date(at).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
   return `<div class="card-upd">
-    <button type="button" class="upd-tog" data-togupd="${esc(t.id)}" aria-expanded="${open}"><span>${open?"▾":"▸"}</span> Updates${log.length?` (${log.length})`:""}</button>
     ${open?`<div class="upd-box">
       ${S.readOnly?"":`<div class="upd-row"><input type="text" class="upd-in" data-updin="${esc(t.id)}" placeholder="Where are you at with this?" value="${esc(S.updDraft[t.id]||"")}" aria-label="Status update"><button type="button" class="upd-post" data-postupd="${esc(t.id)}">Post</button></div>`}
       ${log.length?log.slice(0,5).map(e=>`<div class="upd-item"><div class="upd-when">${when(e.at)}</div><div>${esc(e.text)}</div></div>`).join(""):`<div class="upd-none">No updates yet.</div>`}
@@ -404,6 +410,7 @@ async function onDrop(evt){
 }
 
 /* ---------- drawer ---------- */
+function toggleUpd(k){S.openUpd.has(k)?S.openUpd.delete(k):S.openUpd.add(k);renderBoard();if(S.openUpd.has(k))setTimeout(()=>document.querySelector(`[data-updin="${CSS.escape(k)}"]`)?.focus(),20);}
 function openTask(id){S.panel="task";S.openId=id;renderPanel();}
 function closePanel(){
   const t=(S.panel==="task"||S.panel==="new")&&S.tasks.find(x=>x.id===S.openId);
@@ -563,11 +570,12 @@ document.addEventListener("click",async e=>{
   const sp=e.target.closest("[data-setpri]");
   if(sp&&!S.readOnly){const id=sp.closest(".card").dataset.id;saveTask(id,{priority:sp.dataset.setpri},true);if(S.openId===id)renderTaskPanel();return;}
   const tu=e.target.closest("[data-togupd]");
-  if(tu){const k=tu.dataset.togupd;S.openUpd.has(k)?S.openUpd.delete(k):S.openUpd.add(k);renderBoard();if(S.openUpd.has(k))setTimeout(()=>document.querySelector(`[data-updin="${CSS.escape(k)}"]`)?.focus(),20);return;}
+  if(tu){toggleUpd(tu.dataset.togupd);return;}
   const pu=e.target.closest("[data-postupd]");if(pu){postCardUpd(pu.dataset.postupd);return;}
   const of=e.target.closest("[data-openfull]");if(of){openTask(of.dataset.openfull);return;}
   if(e.target.closest(".card-upd"))return;
-  const card=e.target.closest(".card");if(card){openTask(card.dataset.id);return;}
+  const card=e.target.closest(".card");if(card&&!card.classList.contains("duty")){toggleUpd(card.dataset.id);return;}
+  if(card){openTask(card.dataset.id);return;}
   if(e.target.closest("[data-close]")){closePanel();return;}
   if(e.target.id==="btnAdd"){newTask();return;}
   if(e.target.id==="btnCrew"){S.panel="crew";renderPanel();return;}
@@ -611,7 +619,7 @@ document.addEventListener("focusout",e=>{if(e.target.classList?.contains("upd-in
 document.addEventListener("keydown",e=>{
   if(e.target.classList?.contains("upd-in")){if(e.key==="Enter"){e.preventDefault();postCardUpd(e.target.dataset.updin);}e.stopPropagation();return;}
   if(e.key==="Escape"&&S.panel){closePanel();return;}
-  if((e.key==="Enter"||e.key===" ")&&e.target.classList?.contains("card")){e.preventDefault();openTask(e.target.dataset.id);return;}
+  if((e.key==="Enter"||e.key===" ")&&e.target.classList?.contains("card")){e.preventDefault();e.target.classList.contains("duty")?openTask(e.target.dataset.id):toggleUpd(e.target.dataset.id);return;}
   if(e.key==="Enter"&&e.target.id==="f-ci"){const v=e.target.value.trim();if(!v)return;const t=S.tasks.find(x=>x.id===S.openId);
     saveTask(t.id,{checklist:[...(t.checklist||[]),{id:Math.random().toString(36).slice(2,9),text:v,done:false}]});renderTaskPanel();setTimeout(()=>$("#f-ci")?.focus(),10);}
   if(e.key==="Enter"&&e.target.id==="f-log"){postLog();}
