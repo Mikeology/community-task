@@ -208,6 +208,13 @@ header.top{margin-bottom:10px}
 .lane{gap:6px}
 nav.people[hidden],.toolbar[hidden]{display:none!important}
 .wrap{padding-block:10px 30px}
+.qa{display:flex;flex-direction:column;gap:4px}
+.qa-row{display:flex;gap:4px}
+.qa-in{flex:1;min-width:0;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:7px;padding:5px 7px;font-size:12px}
+.qa-plus{flex:none;width:28px;border:none;border-radius:7px;background:var(--hi-bg);color:var(--hi-fg);font-size:16px;line-height:1;cursor:pointer}
+.qa-pri{display:flex;gap:4px}.qa-pri[hidden]{display:none}
+.qa-p{flex:1;border:none;border-radius:6px;padding:4px 0;font:400 11px var(--f-body);cursor:pointer}
+.qa-high{background:var(--hi-bg);color:var(--hi-fg)}.qa-normal{background:var(--md-bg);color:var(--md-fg)}.qa-low{background:var(--lo-bg);color:var(--lo-fg)}
 </style>
 </head>
 <body>
@@ -233,7 +240,7 @@ const STATUSES=[["todo","To do"],["doing","Doing"],["done","Done"]];
 const PRIS=[["high","High"],["normal","Medium"],["low","Low"]];
 const SRC={manual:"Manual",ticktick:"TickTick",whatsapp:"WhatsApp"};
 const S={people:[],projects:[],tasks:[],loaded:{people:false,projects:false,tasks:false},
-  view:"all",openWeekly:new Set(),openUpd:new Set(),updDraft:{},projFilter:null,hideDone:false,openId:null,panel:null,dragging:false,pending:false,readOnly:false};
+  view:"all",openWeekly:new Set(),openUpd:new Set(),updDraft:{},qaDraft:{},qaFocus:null,projFilter:null,hideDone:false,openId:null,panel:null,dragging:false,pending:false,readOnly:false};
 let db=null, sortables=[];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -321,6 +328,11 @@ function visible(list){
   return list.filter(t=>!(S.hideDone&&t.status==="done")).filter(t=>!S.projFilter||t.projectId===S.projFilter);
 }
 function renderBoard(){
+  const ae=document.activeElement, fk=ae?.dataset?.qain!==undefined?ae.dataset.qain:S.qaFocus, cur=ae?.dataset?.qain!==undefined?ae.selectionStart:null;
+  S.qaFocus=null; renderBoard0();
+  if(fk!=null){const i=document.querySelector(`[data-qain="${CSS.escape(fk)}"]`);if(i){i.focus();if(cur!=null)try{i.setSelectionRange(cur,cur);}catch(e){}}}
+}
+function renderBoard0(){
   sortables.forEach(s=>s.destroy());sortables=[];
   const b=$("#board"), st=$("#status");
   const ready=S.loaded.people&&S.loaded.tasks;
@@ -380,11 +392,30 @@ function dutyHTML(t){
     <div class="card-ctl"><div class="pri-seg" role="group" aria-label="How often">${[["daily","Daily"],["weekly","Weekly"]].map(([k,l])=>`<button type="button" data-setfreq="${k}" aria-pressed="${f===k}" ${S.readOnly?"disabled":""}>${l}</button>`).join("")}</div></div>
   </div>`;
 }
+function qaHTML(key){
+  if(S.readOnly||key.person===undefined)return "";
+  const k=key.person||"", d=S.qaDraft[k]||"";
+  return `<div class="qa" data-qa="${esc(k)}"><div class="qa-row"><input type="text" class="qa-in" data-qain="${esc(k)}" placeholder="Add a task…" value="${esc(d)}" aria-label="New task"><button type="button" class="qa-plus" data-qaadd="high" title="Add as High" aria-label="Add as High">+</button></div>
+    <div class="qa-pri" ${d.trim()?"":"hidden"}>${PRIS.map(([pk,l])=>`<button type="button" class="qa-p qa-${pk}" data-qaadd="${pk}">${l}</button>`).join("")}</div></div>`;
+}
+async function quickAdd(k,pri){
+  const inp=document.querySelector(`[data-qain="${CSS.escape(k)}"]`);
+  const title=(inp?.value||S.qaDraft[k]||"").trim();
+  if(!title){inp?.focus();return;}
+  const pid=k||null;
+  const same=S.tasks.filter(t=>(t.personId||null)===pid&&!isDuty(t));
+  const order=(same.length?Math.min(...same.map(t=>t.order??0)):0)-1024;
+  const ref=db?db.collection("tasks").doc():null;
+  if(!ref){toast("Can't add tasks right now.");return;}
+  const t={title,personId:pid,projectId:null,status:"todo",priority:pri,due:"",notes:"",checklist:[],log:[],source:"manual",order,createdAt:Date.now(),updatedAt:Date.now()};
+  S.tasks.push({id:ref.id,...t});S.qaDraft[k]="";S.qaFocus=k;render();
+  await write(()=>ref.set(t));
+}
 function lane(head,tasks,key,duties){
   const attrs=key.status!==undefined?`data-status="${key.status}"`:`data-person="${esc(key.person)}"`;
   const dz=duties?`<div class="duties">${dutyBox(key.person,duties,"Responsibilities")}</div>`:"";
   const pidAttr=S.view==="all"&&key.person?` data-pid="${esc(key.person)}"`:"";
-  return `<section class="lane"${pidAttr}>${dz}<div class="lane-h">${pidAttr&&!S.readOnly?`<span class="grip" aria-hidden="true">⠿</span>`:""}${head}<span class="count">${tasks.length}</span>${S.readOnly?"":`<button type="button" class="add" title="Add a task here" aria-label="Add a task here" ${attrs}>+</button>`}</div>
+  return `<section class="lane"${pidAttr}>${dz}<div class="lane-h">${pidAttr&&!S.readOnly?`<span class="grip" aria-hidden="true">⠿</span>`:""}${head}<span class="count">${tasks.length}</span></div>${qaHTML(key)}
     <div class="cards" ${attrs}>${tasks.map(cardHTML).join("")}</div></section>`;
 }
 async function onDrop(evt){
@@ -556,6 +587,7 @@ document.addEventListener("click",async e=>{
     S.tasks=S.tasks.filter(t=>!t.example);render();
     for(const t of ex)await write(()=>db.collection("tasks").doc(t.id).delete());
     toast("Example tasks cleared");return;}
+  const qa=e.target.closest("[data-qaadd]");if(qa){quickAdd(qa.closest(".qa").dataset.qa,qa.dataset.qaadd);return;}
   const add=e.target.closest(".lane-h .add");
   if(add){newTask({personId:add.dataset.person!==undefined?(add.dataset.person||null):undefined,status:add.dataset.status});return;}
   const cb=e.target.closest("[data-complete]");
@@ -617,6 +649,7 @@ function postCardUpd(id){
 }
 document.addEventListener("focusout",e=>{if(e.target.classList?.contains("upd-in")&&S.pending){setTimeout(()=>{if(!document.activeElement?.classList?.contains("upd-in")){S.pending=false;render();}},150);}});
 document.addEventListener("keydown",e=>{
+  if(e.target.classList?.contains("qa-in")){if(e.key==="Enter"){e.preventDefault();quickAdd(e.target.dataset.qain,"high");}e.stopPropagation();return;}
   if(e.target.classList?.contains("upd-in")){if(e.key==="Enter"){e.preventDefault();postCardUpd(e.target.dataset.updin);}e.stopPropagation();return;}
   if(e.key==="Escape"&&S.panel){closePanel();return;}
   if((e.key==="Enter"||e.key===" ")&&e.target.classList?.contains("card")){e.preventDefault();e.target.classList.contains("duty")?openTask(e.target.dataset.id):toggleUpd(e.target.dataset.id);return;}
@@ -630,6 +663,7 @@ document.addEventListener("keydown",e=>{
 function postLog(){const i=$("#f-log");const v=i.value.trim();if(!v)return;const t=S.tasks.find(x=>x.id===S.openId);
   saveTask(t.id,{log:[...(t.log||[]),{at:Date.now(),text:v}].slice(-200)});renderTaskPanel();setTimeout(()=>$("#f-log")?.focus(),10);}
 document.addEventListener("input",e=>{
+  if(e.target.classList?.contains("qa-in")){const k=e.target.dataset.qain;S.qaDraft[k]=e.target.value;e.target.closest(".qa").querySelector(".qa-pri").hidden=!e.target.value.trim();return;}
   if(e.target.classList?.contains("upd-in")){S.updDraft[e.target.dataset.updin]=e.target.value;return;}
   const id=S.openId;
   if(e.target.id==="f-title")debounced("title",()=>saveTask(id,{title:e.target.value.trim()}));
