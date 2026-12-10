@@ -227,6 +227,10 @@ nav.people[hidden],.toolbar[hidden]{display:none!important}
 .ts-btns{display:flex;flex-direction:column;gap:8px}
 .ts-act{display:flex;gap:8px}.ts-act .btn{flex:1}
 .ts-prog button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+aside.drawer.pop{top:auto;right:auto;bottom:auto;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.28);overflow:hidden}
+aside.drawer.pop .d-h{padding:8px 12px}aside.drawer.pop .d-b{padding:12px;gap:10px}aside.drawer.pop .d-f{padding:8px 12px}
+aside.drawer.pop .title-in{font-size:16px}aside.drawer.pop .d-b>*{flex:none}aside.drawer.pop .new-pri button{padding:7px 6px}
+aside.drawer.pop #f-notes{min-height:60px}
 </style>
 </head>
 <body>
@@ -465,7 +469,23 @@ async function onDrop(evt){
 
 /* ---------- drawer ---------- */
 function toggleUpd(k){S.openUpd.has(k)?S.openUpd.delete(k):S.openUpd.add(k);renderBoard();if(S.openUpd.has(k))setTimeout(()=>document.querySelector(`[data-updin="${CSS.escape(k)}"]`)?.focus(),20);}
-function openTask(id){S.panel="task";S.openId=id;renderPanel();}
+function anchorEl(){return S.openId?document.querySelector(`.card[data-id="${CSS.escape(S.openId)}"]`)||document.querySelector(`[data-openarch="${CSS.escape(S.openId)}"]`):null;}
+function openTask(id){S.panel="task";S.openId=id;
+  const el=document.querySelector(`.card[data-id="${CSS.escape(id)}"]`)||document.querySelector(`[data-openarch="${CSS.escape(id)}"]`);
+  if(el){const r=el.getBoundingClientRect(),want=Math.min(innerHeight*0.62,520);if(r.top<want)window.scrollBy(0,r.top-want);}
+  renderPanel();}
+function placePop(){
+  const a=document.querySelector("aside.drawer.pop");if(!a)return;
+  const el=anchorEl();if(!el){a.classList.remove("pop");return;}
+  const r=el.getBoundingClientRect(),vw=document.documentElement.clientWidth,vh=innerHeight;
+  const w=Math.min(380,vw-16);a.style.width=w+"px";
+  a.style.left=Math.max(8,Math.min(r.left+r.width/2-w/2,vw-w-8))+"px";
+  const up=r.top-8,down=vh-r.bottom-8;
+  a.style.maxHeight="none";a.style.top="0px";a.style.bottom="";const need=a.offsetHeight;
+  if(up>=need||(up>=down&&down<need)){a.style.top="";a.style.bottom=(vh-r.top+6)+"px";a.style.maxHeight=Math.max(160,up-6)+"px";}
+  else{a.style.bottom="";a.style.top=(r.bottom+6)+"px";a.style.maxHeight=Math.max(160,down-6)+"px";}
+}
+addEventListener("scroll",placePop,{passive:true});addEventListener("resize",placePop);
 function closePanel(){
   const t=(S.panel==="task"||S.panel==="new")&&S.tasks.find(x=>x.id===S.openId);
   const typed=$("#f-title")?.value.trim();
@@ -473,10 +493,11 @@ function closePanel(){
     const id=t.id;S.tasks=S.tasks.filter(x=>x.id!==id);write(()=>db.collection("tasks").doc(id).delete());render();}
   S.panel=null;S.openId=null;$("#overlay").hidden=true;$("#overlay").innerHTML="";}
 function shell(eyebrow,body,foot=""){
-  const o=$("#overlay");o.hidden=false;
-  o.innerHTML=`<div class="scrim" data-close></div><aside class="drawer" role="dialog" aria-label="${esc(eyebrow)}">
+  const o=$("#overlay");o.hidden=false;const pop=S.panel==="task"&&!!anchorEl();
+  o.innerHTML=`<div class="scrim" data-close></div><aside class="drawer${pop?" pop":""}" role="dialog" aria-label="${esc(eyebrow)}">
     <div class="d-h"><span class="eyebrow">${esc(eyebrow)}</span><span class="saved" id="saved"></span><button type="button" class="btn ghost sm" data-close aria-label="Close">Close ✕</button></div>
     <div class="d-b">${body}</div>${foot?`<div class="d-f">${foot}</div>`:""}</aside>`;
+  if(pop)placePop();
 }
 function renderNewPanel(){
   const t=S.tasks.find(x=>x.id===S.openId);if(!t){closePanel();return;}
