@@ -324,7 +324,7 @@ function cardHTML(t){
   </div>`;
 }
 function progOf(t){const v=Number(t.progress);return t.progress==null||t.progress===""||isNaN(v)?null:Math.max(0,Math.min(100,v));}
-const isArch=t=>t.archived||t.status==="done";
+const isArch=t=>!!t.archived;
 function archHTML(key,list){
   if(key.person===undefined)return "";
   const k=key.person||"", open=S.openArch.has(k);
@@ -613,7 +613,7 @@ document.addEventListener("click",async e=>{
     const pp=e.target.closest("[data-ppri]");if(pp&&t){saveTask(id,{priority:pp.dataset.ppri},true);renderTaskPanel();return;}
     const pg=e.target.closest("[data-pprog]");if(pg&&t){const v=Number(pg.dataset.pprog);saveTask(id,{progress:v,log:[...(t.log||[]),{at:Date.now(),text:v+"% complete"}].slice(-200)},true);renderTaskPanel();return;}
     if(e.target.closest("[data-pcomplete]")&&t){const d=t.status!=="done";saveTask(id,{status:d?"done":"todo",log:[...(t.log||[]),{at:Date.now(),text:d?"Marked complete":"Reopened"}].slice(-200)},true);renderTaskPanel();return;}
-    if(e.target.closest("[data-parch]")&&t){const a=!t.archived;const patch={archived:a,log:[...(t.log||[]),{at:Date.now(),text:a?"Archived":"Unarchived"}].slice(-200)};if(!a&&t.status==="done")patch.status="todo";saveTask(id,patch,true);closePanel();toast(a?"Moved to the archive":"Back on the board");return;}
+    if(e.target.closest("[data-parch]")&&t){const a=!t.archived;const patch={archived:a,log:[...(t.log||[]),{at:Date.now(),text:a?"Archived":"Unarchived"}].slice(-200)};saveTask(id,patch,true);closePanel();toast(a?"Moved to the archive":"Back on the board");return;}
   }
   const qa=e.target.closest("[data-qaadd]");if(qa){quickAdd(qa.closest(".qa").dataset.qa,qa.dataset.qaadd);return;}
   const add=e.target.closest(".lane-h .add");
