@@ -215,6 +215,18 @@ nav.people[hidden],.toolbar[hidden]{display:none!important}
 .qa-pri{display:flex;gap:4px}.qa-pri[hidden]{display:none}
 .qa-p{flex:1;border:none;border-radius:6px;padding:4px 0;font:400 11px var(--f-body);cursor:pointer}
 .qa-high{background:var(--hi-bg);color:var(--hi-fg)}.qa-normal{background:var(--md-bg);color:var(--md-fg)}.qa-low{background:var(--lo-bg);color:var(--lo-fg)}
+.card.pri-high{--cbg:var(--hi-bg)}.card.pri-normal{--cbg:var(--md-bg)}.card.pri-low{--cbg:var(--lo-bg)}
+.card.prog{background:linear-gradient(90deg,var(--cbg) 0 var(--p),color-mix(in srgb,var(--cbg) 45%,#7a7a7a) var(--p) 100%)}
+.arch{margin-top:2px;border-top:1px dashed var(--line);padding-top:6px}
+.arch-tog{border:none;background:transparent;color:var(--muted);font:500 11px var(--f-mono);text-transform:uppercase;letter-spacing:.06em;padding:2px 0;cursor:pointer;width:100%;text-align:left}
+.arch-tog .wc{margin-left:4px;opacity:.8}
+.arch-list{display:flex;flex-direction:column;gap:3px;margin-top:4px}
+.arch-item{display:flex;gap:6px;align-items:baseline;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:4px 6px;font-size:11.5px;text-align:left;cursor:pointer}
+.arch-t{flex:1;min-width:0;overflow-wrap:anywhere;opacity:.8}.arch-t.done{text-decoration:line-through}
+.arch-k{font-size:10px;color:var(--muted);flex:none}
+.ts-btns{display:flex;flex-direction:column;gap:8px}
+.ts-act{display:flex;gap:8px}.ts-act .btn{flex:1}
+.ts-prog button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
 </style>
 </head>
 <body>
@@ -240,7 +252,7 @@ const STATUSES=[["todo","To do"],["doing","Doing"],["done","Done"]];
 const PRIS=[["high","High"],["normal","Medium"],["low","Low"]];
 const SRC={manual:"Manual",ticktick:"TickTick",whatsapp:"WhatsApp"};
 const S={people:[],projects:[],tasks:[],loaded:{people:false,projects:false,tasks:false},
-  view:"all",openWeekly:new Set(),openUpd:new Set(),updDraft:{},qaDraft:{},qaFocus:null,projFilter:null,hideDone:false,openId:null,panel:null,dragging:false,pending:false,readOnly:false};
+  view:"all",openWeekly:new Set(),openUpd:new Set(),openArch:new Set(),updDraft:{},qaDraft:{},qaFocus:null,projFilter:null,hideDone:false,openId:null,panel:null,dragging:false,pending:false,readOnly:false};
 let db=null, sortables=[];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -304,12 +316,20 @@ function cardHTML(t){
   const cl=(t.checklist||[]);const cd=cl.filter(c=>c.done).length;
   const owner=S.view==="all"?null:person(t.personId);
   const p=t.priority==="high"?"high":t.priority==="low"?"low":"normal";
-  return `<div class="card pri-${p} ${t.status==="done"?"done":""}" data-id="${esc(t.id)}" tabindex="0" role="button">
-    <div class="t" data-togupd="${esc(t.id)}" aria-expanded="${S.openUpd.has(t.id)}">${esc(t.title||"Untitled task")}${(t.log||[]).length?`<span class="upd-n"> · ${(t.log||[]).length}</span>`:""}</div>
+  const pg=progOf(t);
+  return `<div class="card pri-${p} ${t.status==="done"?"done":""}${pg!=null?" prog":""}" data-id="${esc(t.id)}" tabindex="0" role="button"${pg!=null?` style="--p:${pg}%"`:""}>
+    <div class="t">${esc(t.title||"Untitled task")}${(t.log||[]).length?`<span class="upd-n"> · ${(t.log||[]).length}</span>`:""}</div>
     <div class="card-ctl"><div class="pri-seg" role="group" aria-label="Priority">${PRIS.map(([k,l])=>`<button type="button" data-setpri="${k}" aria-pressed="${p===k}" ${S.readOnly?"disabled":""}>${l}</button>`).join("")}</div>
     <button type="button" class="done-btn" data-complete aria-pressed="${t.status==="done"}" ${S.readOnly?"disabled":""}>${t.status==="done"?"Undo":"Complete"}</button></div>
-    ${updHTML(t)}
   </div>`;
+}
+function progOf(t){const v=Number(t.progress);return t.progress==null||t.progress===""||isNaN(v)?null:Math.max(0,Math.min(100,v));}
+const isArch=t=>t.archived||t.status==="done";
+function archHTML(key,list){
+  if(key.person===undefined)return "";
+  const k=key.person||"", open=S.openArch.has(k);
+  return `<div class="arch"><button type="button" class="arch-tog" data-togarch="${esc(k)}" aria-expanded="${open}"><span>${open?"▾":"▸"}</span> Archive <span class="wc">${list.length}</span></button>
+    ${open?`<div class="arch-list">${list.length?list.map(t=>`<button type="button" class="arch-item" data-openarch="${esc(t.id)}"><span class="arch-t ${t.status==="done"?"done":""}">${esc(t.title||"Untitled task")}</span><span class="arch-k">${t.status==="done"?"Done":"Archived"}</span></button>`).join(""):`<div class="upd-none">Nothing archived yet.</div>`}</div>`:""}</div>`;
 }
 function updHTML(t){
   const log=[...(t.log||[])].sort((a,b)=>b.at-a.at);
@@ -325,7 +345,7 @@ function updHTML(t){
 }
 function fmtDate(d){try{const x=new Date(d+"T12:00:00");return x.toLocaleDateString(undefined,{month:"short",day:"numeric"});}catch(e){return d;}}
 function visible(list){
-  return list.filter(t=>!(S.hideDone&&t.status==="done")).filter(t=>!S.projFilter||t.projectId===S.projFilter);
+  return list.filter(t=>!t.archived).filter(t=>!(S.hideDone&&t.status==="done")).filter(t=>!S.projFilter||t.projectId===S.projFilter);
 }
 function renderBoard(){
   const ae=document.activeElement, fk=ae?.dataset?.qain!==undefined?ae.dataset.qain:S.qaFocus, cur=ae?.dataset?.qain!==undefined?ae.selectionStart:null;
@@ -343,13 +363,15 @@ function renderBoard0(){
   let h="";
   if(S.view==="all"){
     const ppl=[...S.people].sort(byOrder);
-    const un=visible(S.tasks.filter(t=>(!t.personId||!person(t.personId))&&!isDuty(t))).sort(byPri);
+    const unAll=S.tasks.filter(t=>(!t.personId||!person(t.personId))&&!isDuty(t));
+    const un=visible(unAll.filter(t=>!isArch(t))).sort(byPri);
     for(const p of ppl){
-      const ts=visible(S.tasks.filter(t=>t.personId===p.id&&!isDuty(t))).sort(byPri);
+      const mineAll=S.tasks.filter(t=>t.personId===p.id&&!isDuty(t));
+      const ts=visible(mineAll.filter(t=>!isArch(t))).sort(byPri);
       const ds=S.tasks.filter(t=>t.personId===p.id&&isDuty(t)).sort(byOrder);
-      h+=lane(`<span class="av" style="background:${esc(p.color)}">${esc(initials(p.name))}</span><h2><button type="button" class="btn ghost sm" style="padding:0;color:var(--ink);font:inherit" data-view="${esc(p.id)}">${esc(p.name)}</button></h2>`,ts,{person:p.id},ds);
+      h+=lane(`<span class="av" style="background:${esc(p.color)}">${esc(initials(p.name))}</span><h2><button type="button" class="btn ghost sm" style="padding:0;color:var(--ink);font:inherit" data-view="${esc(p.id)}">${esc(p.name)}</button></h2>`,ts,{person:p.id},ds,mineAll.filter(isArch).sort(byRecent));
     }
-    h+=lane(`<span class="av" style="background:var(--man)">?</span><h2><button type="button" class="btn ghost sm" style="padding:0;color:var(--ink);font:inherit" data-view="none">Unassigned</button></h2>`,un,{person:""});
+    h+=lane(`<span class="av" style="background:var(--man)">?</span><h2><button type="button" class="btn ghost sm" style="padding:0;color:var(--ink);font:inherit" data-view="none">Unassigned</button></h2>`,un,{person:""},null,unAll.filter(isArch).sort(byRecent));
   }else{
     const all=S.tasks.filter(t=>S.view==="none"?(!t.personId||!person(t.personId)):t.personId===S.view);
     const mine=all.filter(t=>!isDuty(t));
@@ -411,12 +433,13 @@ async function quickAdd(k,pri){
   S.tasks.push({id:ref.id,...t});S.qaDraft[k]="";S.qaFocus=k;render();
   await write(()=>ref.set(t));
 }
-function lane(head,tasks,key,duties){
+const byRecent=(a,b)=>(b.updatedAt||0)-(a.updatedAt||0);
+function lane(head,tasks,key,duties,arch){
   const attrs=key.status!==undefined?`data-status="${key.status}"`:`data-person="${esc(key.person)}"`;
   const dz=duties?`<div class="duties">${dutyBox(key.person,duties,"Responsibilities")}</div>`:"";
   const pidAttr=S.view==="all"&&key.person?` data-pid="${esc(key.person)}"`:"";
   return `<section class="lane"${pidAttr}>${dz}<div class="lane-h">${pidAttr&&!S.readOnly?`<span class="grip" aria-hidden="true">⠿</span>`:""}${head}<span class="count">${tasks.length}</span></div>${qaHTML(key)}
-    <div class="cards" ${attrs}>${tasks.map(cardHTML).join("")}</div></section>`;
+    <div class="cards" ${attrs}>${tasks.map(cardHTML).join("")}</div>${arch?archHTML(key,arch):""}</section>`;
 }
 async function onDrop(evt){
   S.dragging=false;
@@ -485,27 +508,23 @@ function renderTaskPanel(){
   const t=S.tasks.find(x=>x.id===S.openId);
   if(!t){closePanel();return;}
   const ro=S.readOnly?"disabled":"";
-  const cl=t.checklist||[], log=[...(t.log||[])].sort((a,b)=>b.at-a.at);
-  const src=t.source||"manual";
-  shell("Task",`
-    <textarea class="title-in" id="f-title" rows="2" ${ro} aria-label="Task title">${esc(t.title)}</textarea>
-    <div class="field"><span>Status</span><div class="seg" id="f-status">${STATUSES.map(([k,l])=>`<button type="button" data-st="${k}" aria-pressed="${t.status===k}" ${ro}><span class="dot st-${k}"></span>${l}</button>`).join("")}</div></div>
-    <div class="grid2">
-      <label class="field"><span>Who</span><select id="f-person" ${ro}>${personOpts(t.personId)}</select></label>
-      <label class="field"><span>Project</span><select id="f-project" ${ro}>${projOpts(t.projectId,t.personId)}</select></label>
-      <label class="field"><span>Due</span><input type="date" id="f-due" value="${esc(t.due||"")}" ${ro}></label>
-      <label class="field"><span>Priority</span><select id="f-pri" ${ro}>${["low","normal","high"].map(p=>`<option value="${p}" ${ (t.priority||"normal")===p?"selected":""}>${p==="normal"?"Medium":p[0].toUpperCase()+p.slice(1)}</option>`).join("")}</select></label>
+  const log=[...(t.log||[])].sort((a,b)=>b.at-a.at);
+  const p=t.priority==="high"?"high":t.priority==="low"?"low":"normal";
+  const pg=progOf(t), done=t.status==="done";
+  const who=person(t.personId);
+  shell(who?who.name:"Unassigned",`
+    <textarea class="title-in" id="f-title" rows="2" ${ro} aria-label="Task">${esc(t.title)}</textarea>
+    <div class="ts-btns">
+      <div class="seg new-pri ts-pri">${PRIS.map(([k,l])=>`<button type="button" data-ppri="${k}" class="np-${k}" aria-pressed="${p===k}" ${ro}>${l}</button>`).join("")}</div>
+      <div class="ts-act"><button type="button" class="btn sm" data-pcomplete ${ro}>${done?"Undo complete":"Complete"}</button>
+      <button type="button" class="btn sm" data-parch ${ro}>${t.archived?"Unarchive":"Archive"}</button></div>
     </div>
-    <label class="field"><span>Details</span><textarea id="f-notes" placeholder="What needs doing, links, addresses, who to call…" ${ro}>${esc(t.notes||"")}</textarea></label>
-    <div class="field"><span>Checklist ${cl.length?`· ${cl.filter(c=>c.done).length}/${cl.length}`:""}</span>
-      <div class="checklist">${cl.map(c=>`<div class="ci ${c.done?"done":""}" data-ci="${esc(c.id)}"><input type="checkbox" ${c.done?"checked":""} ${ro} aria-label="Done"><input type="text" value="${esc(c.text)}" ${ro} aria-label="Checklist item">${S.readOnly?"":`<button type="button" class="x" aria-label="Remove item">×</button>`}</div>`).join("")}</div>
-      ${S.readOnly?"":`<div class="row"><input id="f-ci" placeholder="Add a step and press Enter"></div>`}
-    </div>
+    <div class="field"><span>Percent complete</span><div class="seg ts-prog">${[0,25,50,75,100].map(v=>`<button type="button" data-pprog="${v}" aria-pressed="${pg===v}" ${ro}>${v}%</button>`).join("")}</div></div>
+    <label class="field"><span>Details</span><textarea id="f-notes" rows="4" placeholder="More about this task: what's needed, parts, who to call…" ${ro}>${esc(t.notes||"")}</textarea></label>
     <div class="field"><span>Updates</span>
-      ${S.readOnly?"":`<div class="row"><input id="f-log" placeholder="Post an update on this task"><button type="button" class="btn sm" id="f-log-btn">Post</button></div>`}
+      ${S.readOnly?"":`<div class="row"><input id="f-log" placeholder="Where are you at with this?"><button type="button" class="btn sm" id="f-log-btn">Post</button></div>`}
       <div class="log">${log.length?log.map(e=>`<div class="entry"><div class="when">${new Date(e.at).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}</div><div>${esc(e.text)}</div></div>`).join(""):`<div style="color:var(--muted)">No updates yet.</div>`}</div>
     </div>
-    <div class="src-box">Source: <b>${esc(SRC[src]||src)}</b>${t.sourceRef?` · ${esc(t.sourceRef)}`:""}${t.example?" · Example task":""}<br>Created ${t.createdAt?new Date(t.createdAt).toLocaleDateString():"—"}${t.updatedAt?` · Updated ${new Date(t.updatedAt).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}`:""}</div>
   `, S.readOnly?"":`<span id="delWrap"><button type="button" class="btn danger sm" id="f-del">Delete task</button></span>`);
 }
 function saveTask(id,patch,quiet){
@@ -587,6 +606,15 @@ document.addEventListener("click",async e=>{
     S.tasks=S.tasks.filter(t=>!t.example);render();
     for(const t of ex)await write(()=>db.collection("tasks").doc(t.id).delete());
     toast("Example tasks cleared");return;}
+  const ta=e.target.closest("[data-togarch]");if(ta){const k=ta.dataset.togarch;S.openArch.has(k)?S.openArch.delete(k):S.openArch.add(k);renderBoard();return;}
+  const oa=e.target.closest("[data-openarch]");if(oa){openTask(oa.dataset.openarch);return;}
+  if(S.panel==="task"&&!S.readOnly&&e.target.closest("aside")){
+    const id=S.openId, t=S.tasks.find(x=>x.id===id);
+    const pp=e.target.closest("[data-ppri]");if(pp&&t){saveTask(id,{priority:pp.dataset.ppri},true);renderTaskPanel();return;}
+    const pg=e.target.closest("[data-pprog]");if(pg&&t){const v=Number(pg.dataset.pprog);saveTask(id,{progress:v,log:[...(t.log||[]),{at:Date.now(),text:v+"% complete"}].slice(-200)},true);renderTaskPanel();return;}
+    if(e.target.closest("[data-pcomplete]")&&t){const d=t.status!=="done";saveTask(id,{status:d?"done":"todo",log:[...(t.log||[]),{at:Date.now(),text:d?"Marked complete":"Reopened"}].slice(-200)},true);renderTaskPanel();return;}
+    if(e.target.closest("[data-parch]")&&t){const a=!t.archived;const patch={archived:a,log:[...(t.log||[]),{at:Date.now(),text:a?"Archived":"Unarchived"}].slice(-200)};if(!a&&t.status==="done")patch.status="todo";saveTask(id,patch,true);closePanel();toast(a?"Moved to the archive":"Back on the board");return;}
+  }
   const qa=e.target.closest("[data-qaadd]");if(qa){quickAdd(qa.closest(".qa").dataset.qa,qa.dataset.qaadd);return;}
   const add=e.target.closest(".lane-h .add");
   if(add){newTask({personId:add.dataset.person!==undefined?(add.dataset.person||null):undefined,status:add.dataset.status});return;}
@@ -606,8 +634,7 @@ document.addEventListener("click",async e=>{
   const pu=e.target.closest("[data-postupd]");if(pu){postCardUpd(pu.dataset.postupd);return;}
   const of=e.target.closest("[data-openfull]");if(of){openTask(of.dataset.openfull);return;}
   if(e.target.closest(".card-upd"))return;
-  const card=e.target.closest(".card");if(card&&!card.classList.contains("duty")){toggleUpd(card.dataset.id);return;}
-  if(card){openTask(card.dataset.id);return;}
+  const card=e.target.closest(".card");if(card){openTask(card.dataset.id);return;}
   if(e.target.closest("[data-close]")){closePanel();return;}
   if(e.target.id==="btnAdd"){newTask();return;}
   if(e.target.id==="btnCrew"){S.panel="crew";renderPanel();return;}
@@ -652,7 +679,7 @@ document.addEventListener("keydown",e=>{
   if(e.target.classList?.contains("qa-in")){if(e.key==="Enter"){e.preventDefault();quickAdd(e.target.dataset.qain,"high");}e.stopPropagation();return;}
   if(e.target.classList?.contains("upd-in")){if(e.key==="Enter"){e.preventDefault();postCardUpd(e.target.dataset.updin);}e.stopPropagation();return;}
   if(e.key==="Escape"&&S.panel){closePanel();return;}
-  if((e.key==="Enter"||e.key===" ")&&e.target.classList?.contains("card")){e.preventDefault();e.target.classList.contains("duty")?openTask(e.target.dataset.id):toggleUpd(e.target.dataset.id);return;}
+  if((e.key==="Enter"||e.key===" ")&&e.target.classList?.contains("card")){e.preventDefault();openTask(e.target.dataset.id);return;}
   if(e.key==="Enter"&&e.target.id==="f-ci"){const v=e.target.value.trim();if(!v)return;const t=S.tasks.find(x=>x.id===S.openId);
     saveTask(t.id,{checklist:[...(t.checklist||[]),{id:Math.random().toString(36).slice(2,9),text:v,done:false}]});renderTaskPanel();setTimeout(()=>$("#f-ci")?.focus(),10);}
   if(e.key==="Enter"&&e.target.id==="f-log"){postLog();}
